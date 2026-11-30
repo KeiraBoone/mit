@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smoke Letters | Keira Boone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#080b10;--ash:#10151c;--char:#151b25;--line:#2a3342;--text:#e6ebf2;--muted:#8d99ab;--ember:#8fb8e0;--flame:#b9c8ec;--blood:#4a5a7c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--text);font:400 15px/1.5 Jost,"Helvetica Neue",Arial,sans-serif;background:
+radial-gradient(1100px 520px at 12% 108%,rgba(60,100,170,.30),transparent 62%),
+radial-gradient(800px 420px at 100% -8%,rgba(140,150,175,.20),transparent 60%),var(--ink);background-attachment:fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;opacity:.55;
+background:radial-gradient(closest-side,rgba(160,170,190,.16),transparent) 20% 30%/520px 380px no-repeat,
+radial-gradient(closest-side,rgba(120,130,150,.14),transparent) 70% 60%/640px 440px no-repeat,
+radial-gradient(closest-side,rgba(180,190,210,.10),transparent) 45% 85%/480px 360px no-repeat;
+filter:blur(30px);animation:drift 38s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-3%,2%) scale(1)}to{transform:translate(4%,-5%) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}.toast{transition:none}}
+header,main{position:relative;z-index:1}
+header{padding:26px 32px 6px}
+h1{margin:0;font:italic 300 clamp(48px,9vw,96px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.005em;
+background:linear-gradient(180deg,#f2f5fa 10%,#c3cde0 40%,#8fa6cf 75%,#6a7aa8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:10px 0 0;color:var(--muted);max-width:60ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;padding:18px 32px 36px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 28px}header{padding:20px 16px 4px}}
+.stage-wrap{border:1px solid var(--line);background:rgba(9,12,18,.7);backdrop-filter:blur(6px);border-radius:3px}
+.stage{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 120%,rgba(100,140,210,.14),transparent 60%),#020306}
+canvas{display:none;max-width:100%;max-height:68vh;touch-action:none}
+.stage.loaded canvas{display:block}
+.stage.loaded .drop{display:none}
+.stage.over{box-shadow:inset 0 0 0 2px var(--ember)}
+.drop{text-align:center;padding:48px 24px;color:var(--muted)}
+.drop strong{display:block;font:italic 300 44px/1 "Cormorant Garamond",Georgia,serif;color:var(--text);margin-bottom:8px}
+.drop small{display:block;margin-top:16px;opacity:.8}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 14px;border-top:1px solid var(--line)}
+.bar input[type=range]{flex:1}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);min-width:96px;text-align:right}
+.hint{padding:0 14px 12px;color:var(--muted);font-size:14px;min-height:32px}
+aside{display:flex;flex-direction:column;position:sticky;top:12px}
+.card{padding:16px 0;border-top:1px solid var(--line)}
+.card:first-child{border-top:0;padding-top:0}
+.card h2,.libw h2{font:italic 500 26px/1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px;letter-spacing:.02em;color:var(--flame)}
+button,.btn{font:600 14px/1 Jost,sans-serif;color:var(--text);background:var(--char);border:1px solid var(--line);border-radius:3px;padding:11px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover:not(:disabled),.btn:hover{border-color:var(--ember)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.primary,.btn.primary{background:linear-gradient(180deg,#a9cdf0,#5f87bb);border-color:#a9cdf0;color:#08111c}
+button.on{background:var(--ember);border-color:var(--ember);color:#08111c}
+:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.seg{gap:0}.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0;margin-left:-1px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:14px}
+.sw i{width:22px;height:22px;border-radius:2px;border:1px solid var(--line);background:#000;flex:none}
+label.s{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
+label.s span{display:flex;justify-content:space-between;color:var(--text);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--ember)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.chk input{accent-color:var(--ember)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ember);color:#08111c;padding:10px 16px;border-radius:3px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:5;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.prog{height:3px;background:var(--line)}.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--blood),var(--ember),var(--flame))}
+video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+input[type=number],input[type=text],select{width:100%;background:var(--char);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:7px 8px;font:inherit}
+.back{display:inline-block;margin-bottom:14px;color:var(--muted);text-decoration:none;font-size:14px;letter-spacing:.04em}
+.back:hover{color:var(--flame)}
+h1{animation:wisp 9s ease-in-out infinite}
+@keyframes wisp{0%,100%{filter:blur(0) drop-shadow(0 0 14px rgba(150,180,230,.25))}50%{filter:blur(.7px) drop-shadow(0 0 26px rgba(170,200,245,.5))}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+.tl{position:relative;height:30px;margin:0 14px;border-top:1px solid var(--line)}
+.tl button{position:absolute;top:1px;transform:translateX(-50%);padding:2px 5px;font:italic 500 18px/1 "Cormorant Garamond",serif;background:none;border:0;color:var(--flame);text-shadow:0 0 8px currentColor}
+.libw{margin-top:22px;padding:16px;border:1px solid var(--line);background:rgba(9,12,18,.7);border-radius:3px}
+.note{margin:8px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:10px}
+.it{position:relative;border:1px solid var(--line);background:#000;border-radius:3px;cursor:pointer;text-align:center;padding-bottom:6px}
+.it:hover{border-color:var(--ember)}
+.it img{width:100%;height:84px;object-fit:contain;display:block}
+.it b{display:block;font:italic 300 36px/1 "Cormorant Garamond",serif;color:var(--flame);text-shadow:0 0 12px rgba(150,180,230,.6)}
+.it small{color:var(--muted)}
+.it .x{position:absolute;top:3px;right:3px;padding:1px 6px;font-size:14px;background:rgba(8,11,16,.7)}
+.gh{margin:16px 0 0;font:italic 300 34px/1 "Cormorant Garamond",serif;color:var(--flame);text-shadow:0 0 14px rgba(150,180,230,.5)}
+.gh small{font:300 13px Jost,sans-serif;color:var(--muted);margin-left:8px;text-shadow:none}
+select{margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← Keira Boone</a>
+  <h1>Smoke Letters</h1>
+  <p>4.053 Final Project: Lift smoke off a colored backdrop and keep soft edges.</p>
+</header>
+<main>
+  <section>
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="drop">
+          <strong>Drop footage here</strong>
+          MP4, MOV or WebM
+          <br><br><label class="btn primary" style="display:inline-block"><input id="file" type="file" accept="video/*" hidden>Choose a video</label>
+          <small>Nothing is uploaded. Your library is kept in this browser.</small>
+        </div>
+        <canvas id="cv"></canvas>
+      </div>
+      <div class="prog"><div id="prog"></div></div>
+      <div class="bar">
+        <button id="play" disabled>Play</button>
+        <input id="seek" type="range" min="0" max="1000" value="0" disabled aria-label="Seek">
+        <span class="time" id="time">0:00 / 0:00</span>
+      </div>
+      <div class="tl" id="tl"></div>
+      <div class="hint" id="hint">Open a video to begin.</div>
+    </div>
+    <div class="libw"><h2>Smoke library</h2>
+      <div class="row seg" style="max-width:300px"><button id="vLetter" class="on">By letter</button><button id="vTime">By timeline</button></div>
+      <p class="note" id="libnote"></p><div id="lib"></div></div>
+    <video id="vid" muted playsinline></video>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Tool</h2>
+      <div class="row seg">
+        <button id="toolPick" class="on" disabled>Pick background</button>
+        <button id="toolBrush" disabled>Brush</button>
+      </div>
+      <div class="sw"><i id="swatch"></i><span id="bgtxt">Background color not set</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Extraction</h2>
+      <label class="s"><span>Gamma <b id="gv">0.65</b></span><input type="range" id="gamma" min="0.2" max="2" step="0.01" value="0.65"></label>
+      <label class="s"><span>Noise threshold <b id="nv">5</b></span><input type="range" id="noise" min="0" max="60" step="1" value="5"></label>
+      <label class="s"><span>Brightness <b id="bv">1.00</b></span><input type="range" id="bright" min="0.5" max="3" step="0.01" value="1"></label>
+      <label class="s"><span>Brush size <b id="sv">12</b></span><input type="range" id="brush" min="2" max="40" step="1" value="12"></label>
+    </div>
+
+    <div class="card">
+      <h2>Selection</h2>
+      <div class="row"><button id="undo" disabled>Undo</button><button id="clear" disabled>Clear</button></div>
+      <label class="chk"><input type="checkbox" id="alpha"> Transparent PNG (smoke as opacity)</label>
+      <div class="row" style="margin-top:12px"><button id="save" class="primary" disabled>Save PNG</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Letter library</h2>
+      <div class="row"><label class="s" style="margin:0"><span>Letter</span><input type="text" id="letter" maxlength="1" autocomplete="off" placeholder="A"></label><button id="saveL" class="primary" disabled style="align-self:end">Save letter</button></div>
+      <p class="note">Brush the smoke, pause, type its letter, then save. The video is stored in this browser too.</p>
+      <select id="saved" aria-label="Saved videos"></select>
+      <label class="chk"><input type="checkbox" id="tintOn" checked> Tint saved letters</label>
+      <div class="row" style="margin-top:12px"><button id="playTint">Play with letter tints</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Track to GIF</h2>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:13px">Paint the smoke where it forms the letter, pause there, then track it until it leaves the frame.</p>
+      <div class="row">
+        <label class="s" style="margin:0"><span>GIF fps</span><input type="number" id="gfps" value="15" min="4" max="30"></label>
+        <label class="s" style="margin:0"><span>GIF width</span><input type="number" id="gw" value="480" min="120" max="1280"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="track" class="primary" disabled>Track &amp; save GIF</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Export</h2>
+      <div class="row"><button id="export" disabled>Export isolated video</button></div>
+      <p style="margin:10px 0 0;color:var(--muted);font-size:13px">Records in real time, so a 10 second clip takes 10 seconds.</p>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const vid=$('#vid'),cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
+const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
+const mk=document.createElement('canvas'),mctx=mk.getContext('2d',{willReadFrequently:true});
+const P={gamma:.65,noise:5,bright:1,brush:12};
+let bg=null,tool='pick',base=null,undoSnap=null,painting=false,hasMask=false,saveCount=1,rec=null,chunks=[],exporting=false,last=null,fileName='smoke';
+let W=0,H=0,tracking=false,cancelled=false;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+const fmt=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+
+/* ---------- loading ---------- */
+function load(f){
+  if(!f||!f.type.startsWith('video/')){toast('Choose a video file (MP4, MOV or WebM).');return}
+  fileName=f.name.replace(/\.[^.]+$/,'');
+  vid.src=URL.createObjectURL(f);
+  bg=null;curBlob=f;vkey=f.name+'_'+f.size;
+}
+$('#file').onchange=e=>load(e.target.files[0]);
+const stage=$('#stage');
+['dragover','dragenter'].forEach(n=>stage.addEventListener(n,e=>{e.preventDefault();stage.classList.add('over')}));
+['dragleave','drop'].forEach(n=>stage.addEventListener(n,e=>{e.preventDefault();stage.classList.remove('over')}));
+stage.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+
+vid.addEventListener('loadedmetadata',()=>{
+  const s=Math.min(1,1280/vid.videoWidth);
+  W=work.width=cv.width=mk.width=Math.round(vid.videoWidth*s);
+  H=work.height=cv.height=mk.height=Math.round(vid.videoHeight*s);
+  stage.classList.add('loaded');
+  ['play','seek','toolPick','toolBrush','export'].forEach(i=>$('#'+i).disabled=false);
+  clearMask();
+  vid.currentTime=0.001;
+  vid.addEventListener('seeked',function first(){
+    vid.removeEventListener('seeked',first);
+    wctx.drawImage(vid,0,0,W,H);setBg(10,10,true);
+  });
+  setTool('pick');refreshLib();
+});
+
+/* ---------- processing ---------- */
+function render(nopaint){
+  if(!W)return;
+  wctx.drawImage(vid,0,0,W,H);
+  const img=wctx.getImageData(0,0,W,H),d=img.data;
+  if(bg){
+    const w0=255-bg[0],w1=255-bg[1],w2=255-bg[2],den=w0*w0+w1*w1+w2*w2;
+    const nt=P.noise/255,g=P.gamma,br=P.bright;
+    for(let i=0;i<d.length;i+=4){
+      let a=((d[i]-bg[0])*w0+(d[i+1]-bg[1])*w1+(d[i+2]-bg[2])*w2)/den;
+      a=Math.min(1,Math.max(0,(a-nt)/(1-nt)));
+      const v=Math.min(1,Math.pow(a,g)*br)*255;
+      d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
+    }
+  }
+  base=img;if(!nopaint)paint();
+}
+function paint(){
+  if(!base)return;
+  ctx.putImageData(base,0,0);
+  if(hasMask){ctx.globalAlpha=.5;ctx.drawImage(mk,0,0);ctx.globalAlpha=1}
+  drawTints();updateTime();
+}
+function setBg(x,y,silent){
+  x=Math.round(x);y=Math.round(y);
+  const x0=Math.max(0,x-5),y0=Math.max(0,y-5),w=Math.min(W,x+6)-x0,h=Math.min(H,y+6)-y0;
+  const d=wctx.getImageData(x0,y0,w,h).data;let r=0,g=0,b=0,n=w*h;
+  for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
+  const c=[r/n,g/n,b/n],den=c.reduce((s,v)=>s+(255-v)**2,0);
+  if(den<100){toast('That area is too bright. Click a patch of the blue background.');return}
+  bg=c;
+  $('#swatch').style.background=`rgb(${c.map(Math.round)})`;
+  $('#bgtxt').textContent=`Background RGB ${c.map(Math.round).join(', ')}`;
+  render();
+  if(!silent)toast('Background color updated');
+}
+
+/* ---------- playback ---------- */
+function loop(){
+  if(vid.paused||vid.ended)return;
+  clearMask();render();
+  (vid.requestVideoFrameCallback?vid.requestVideoFrameCallback.bind(vid):requestAnimationFrame)(loop);
+}
+vid.addEventListener('play',()=>{setPlayLabel();updateBtns();loop()});
+vid.addEventListener('pause',()=>{setPlayLabel();updateBtns();if(!vid.ended)render()});
+vid.addEventListener('seeked',()=>{if(tracking)return;clearMask();render()});
+vid.addEventListener('ended',()=>{
+  setPlayLabel();updateBtns();
+  if(exporting){exporting=false;setTimeout(()=>rec.stop(),150)}
+});
+function setPlayLabel(){$('#play').textContent=vid.paused?(vid.ended?'Replay':'Play'):'Pause'}
+function togglePlay(){
+  if(!W||exporting||tracking)return;
+  if(vid.paused){if(vid.ended)vid.currentTime=0;vid.play()}else vid.pause();
+}
+$('#play').onclick=togglePlay;
+function updateTime(){
+  $('#time').textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration);
+  const f=vid.duration?vid.currentTime/vid.duration:0;
+  if(!seeking)$('#seek').value=f*1000;
+  $('#prog').style.width=(exporting?f*100:0)+'%';
+}
+let seeking=false;
+$('#seek').oninput=e=>{if(exporting||tracking)return;seeking=true;vid.currentTime=e.target.value/1000*vid.duration};
+$('#seek').onchange=()=>seeking=false;
+addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA'].includes(e.target.tagName)&&e.target.type!=='range')return;
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+  if(W&&vid.paused&&!exporting&&!tracking&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.type!=='range'){vid.currentTime+=(e.key==='ArrowRight'?1:-1)/30}
+});
+
+/* ---------- tools ---------- */
+function setTool(t){
+  tool=t;
+  $('#toolPick').classList.toggle('on',t==='pick');
+  $('#toolBrush').classList.toggle('on',t==='brush');
+  $('#toolBrush').classList.toggle('sel',t==='brush');
+  cv.style.cursor='crosshair';
+  $('#hint').textContent=t==='pick'
+    ?'Click a patch of plain background on the video to sample its color.'
+    :'Pause on a frame, then paint over the smoke you want to keep. Selected areas glow blue. Then press Track & save GIF.';
+}
+$('#toolPick').onclick=()=>setTool('pick');
+$('#toolBrush').onclick=()=>{setTool('brush');if(!vid.paused)vid.pause()};
+function updateBtns(){
+  const m=hasMask&&vid.paused;
+  $('#undo').disabled=!undoSnap;$('#clear').disabled=!hasMask;$('#save').disabled=!m;$('#track').disabled=tracking?false:!m;$('#saveL').disabled=!m;
+}
+function clearMask(){mctx.clearRect(0,0,W,H);hasMask=false;undoSnap=null;updateBtns()}
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+cv.addEventListener('pointerdown',e=>{
+  if(exporting||tracking)return;
+  const[x,y]=pos(e);
+  if(tool==='pick'){wctx.drawImage(vid,0,0,W,H);setBg(x,y);return}
+  if(!vid.paused){toast('Pause the video to paint a selection.');return}
+  undoSnap=mctx.getImageData(0,0,W,H);painting=true;last=[x,y];cv.setPointerCapture(e.pointerId);
+  dab(x,y,x,y);
+});
+cv.addEventListener('pointermove',e=>{if(!painting)return;const[x,y]=pos(e);dab(last[0],last[1],x,y);last=[x,y]});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{painting=false}));
+function dab(x0,y0,x1,y1){
+  mctx.strokeStyle=mctx.fillStyle='#5fd0e8';mctx.lineWidth=P.brush*2;mctx.lineCap='round';
+  mctx.beginPath();mctx.moveTo(x0,y0);mctx.lineTo(x1+.01,y1);mctx.stroke();
+  hasMask=true;paint();updateBtns();
+}
+$('#undo').onclick=()=>{if(!undoSnap)return;mctx.putImageData(undoSnap,0,0);undoSnap=null;hasMask=mctx.getImageData(0,0,W,H).data.some((v,i)=>i%4===3&&v>0);paint();updateBtns()};
+$('#clear').onclick=()=>{const s=mctx.getImageData(0,0,W,H);clearMask();undoSnap=s;paint();updateBtns()};
+
+/* ---------- sliders ---------- */
+[['gamma','gv',2],['noise','nv',0],['bright','bv',2],['brush','sv',0]].forEach(([id,out,dp])=>{
+  $('#'+id).oninput=e=>{P[id]=parseFloat(e.target.value);$('#'+out).textContent=P[id].toFixed(dp);if(id!=='brush'&&W&&vid.paused)render()};
+});
+
+/* ---------- save PNG ---------- */
+function blur(a){
+  const k=[];let s=0;for(let i=-5;i<=5;i++){const v=Math.exp(-i*i/4.5);k.push(v);s+=v}
+  const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0;for(let j=-5;j<=5;j++){const xx=x+j;if(xx>=0&&xx<W)v+=a[y*W+xx]*k[j+5]}t[y*W+x]=v/s}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0;for(let j=-5;j<=5;j++){const yy=y+j;if(yy>=0&&yy<H)v+=t[yy*W+x]*k[j+5]}o[y*W+x]=v/s}
+  return o;
+}
+$('#save').onclick=()=>{
+  if(!hasMask||!base){toast('Paint over some smoke first.');return}
+  const m=mctx.getImageData(0,0,W,H).data,a=new Float32Array(W*H);
+  for(let i=0;i<a.length;i++)a[i]=m[i*4+3]/255;
+  const soft=blur(a),out=new ImageData(W,H),transparent=$('#alpha').checked;
+  for(let i=0;i<soft.length;i++){
+    const s=Math.min(1,Math.max(0,soft[i])),v=base.data[i*4];
+    if(transparent){out.data[i*4]=out.data[i*4+1]=out.data[i*4+2]=255;out.data[i*4+3]=Math.round(v*s)}
+    else{out.data[i*4]=out.data[i*4+1]=out.data[i*4+2]=Math.round(v*s);out.data[i*4+3]=255}
+  }
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);
+  const name=`smoke_brush_${String(saveCount).padStart(3,'0')}.png`;
+  c.toBlob(b=>{download(b,name);saveCount++;toast('Saved '+name)});
+};
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- export video ---------- */
+$('#export').onclick=async()=>{
+  if(exporting||tracking||!W)return;
+  if(!window.MediaRecorder){toast('This browser can’t record video. Try Chrome, Edge or Firefox.');return}
+  const mime=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime){toast('No supported recording format in this browser.');return}
+  vid.pause();clearMask();
+  await new Promise(r=>{vid.addEventListener('seeked',r,{once:true});vid.currentTime=0});
+  render();
+  chunks=[];rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:12e6});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{
+    $('#export').textContent='Export isolated video';$('#export').disabled=false;
+    download(new Blob(chunks,{type:mime}),`${fileName}_isolated.${mime.includes('mp4')?'mp4':'webm'}`);
+    toast('Exported isolated video');updateTime();
+  };
+  exporting=true;$('#export').textContent='Exporting…';$('#export').disabled=true;
+  rec.start();vid.play();
+};
+
+/* ---------- GIF encoder (256 gray palette) ---------- */
+function lzw(pix){
+  const out=[];let cur=0,nb=0,cs=9,mx=511,nx=258;const dict=new Map();
+  const emit=c=>{cur|=c<<nb;nb+=cs;while(nb>=8){out.push(cur&255);cur>>=8;nb-=8}};
+  const bump=()=>{if(nx>mx&&cs<12){cs++;mx=(1<<cs)-1}};
+  emit(256);let pre=pix[0];
+  for(let i=1;i<pix.length;i++){
+    const k=pix[i],key=(pre<<8)|k,v=dict.get(key);
+    if(v!==undefined){pre=v;continue}
+    emit(pre);bump();
+    if(nx<4096)dict.set(key,nx++);else{emit(256);dict.clear();nx=258;cs=9;mx=511}
+    pre=k;
+  }
+  emit(pre);bump();emit(257);if(nb>0)out.push(cur&255);
+  return out;
+}
+function GifEnc(w,h,delay){
+  const chunks=[];let b=[];const p=(...a)=>{for(const x of a)b.push(x)},w16=n=>p(n&255,(n>>8)&255);
+  const flush=()=>{chunks.push(Uint8Array.from(b));b=[]};
+  for(const c of 'GIF89a')p(c.charCodeAt(0));
+  w16(w);w16(h);p(0xF7,0,0);for(let i=0;i<256;i++)p(i,i,i);
+  p(0x21,0xFF,11);for(const c of 'NETSCAPE2.0')p(c.charCodeAt(0));p(3,1,0,0,0);flush();
+  this.add=idx=>{
+    p(0x21,0xF9,4,0x04,delay&255,delay>>8,0,0,0x2C);w16(0);w16(0);w16(w);w16(h);p(0,8);
+    const d=lzw(idx);for(let i=0;i<d.length;i+=255){const c=Math.min(255,d.length-i);p(c);for(let j=0;j<c;j++)p(d[i+j])}
+    p(0);flush();
+  };
+  this.finish=()=>{p(0x3B);flush();return new Blob(chunks,{type:'image/gif'})};
+}
+
+/* ---------- smoke tracking (block-matching flow + mask warp) ---------- */
+const S=4,BS=8,RG=8;
+function ds(a,st){
+  const sw=Math.floor(W/S),sh=Math.floor(H/S),o=new Float32Array(sw*sh);
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let t=0;for(let j=0;j<S;j++){const r=((y*S+j)*W+x*S)*st;for(let i=0;i<S;i++)t+=a[r+i*st]}o[y*sw+x]=t/(S*S)}
+  return o;
+}
+function flow(A,B,M){
+  const sw=Math.floor(W/S),sh=Math.floor(H/S),gx=Math.ceil(sw/BS),gy=Math.ceil(sh/BS),n=gx*gy;
+  let u=new Float32Array(n),v=new Float32Array(n),ok=new Uint8Array(n);const bm=new Float32Array(n);
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)bm[((y/BS)|0)*gx+((x/BS)|0)]+=M[y*sw+x];
+  for(let by=0;by<gy;by++)for(let bx=0;bx<gx;bx++){
+    let near=false;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=bx+i,Y=by+j;if(X>=0&&Y>=0&&X<gx&&Y<gy&&bm[Y*gx+X]>.05)near=true}
+    if(!near)continue;
+    const x0=bx*BS,y0=by*BS,w=Math.min(BS,sw-x0),h=Math.min(BS,sh-y0);
+    let mn=255,mx=0;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=B[(y0+j)*sw+x0+i];if(q<mn)mn=q;if(q>mx)mx=q}
+    let best=1e9,bu=0,bv=0;
+    for(let dv=-RG;dv<=RG;dv++){
+      if(y0+dv<0||y0+dv+h>sh)continue;
+      for(let du=-RG;du<=RG;du++){
+        if(x0+du<0||x0+du+w>sw)continue;
+        let c=0;
+        for(let j=0;j<h;j++){const rb=(y0+j)*sw+x0,ra=(y0+j+dv)*sw+x0+du;for(let i=0;i<w;i++)c+=Math.abs(B[rb+i]-A[ra+i])}
+        c=c/(w*h)+.03*(du*du+dv*dv);
+        if(c<best){best=c;bu=du;bv=dv}
+      }
+    }
+    const k=by*gx+bx;u[k]=bu;v[k]=bv;ok[k]=(mx-mn)>8?1:0;
+  }
+  for(let pass=0;pass<3;pass++){
+    const u2=u.slice(),v2=v.slice(),k2=ok.slice();
+    for(let by=0;by<gy;by++)for(let bx=0;bx<gx;bx++){
+      let su=0,sv=0,c=0;
+      for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=bx+i,Y=by+j;if(X>=0&&Y>=0&&X<gx&&Y<gy&&ok[Y*gx+X]){su+=u[Y*gx+X];sv+=v[Y*gx+X];c++}}
+      if(!c)continue;const k=by*gx+bx;
+      if(ok[k]){u2[k]=(u[k]+su/c)/2;v2[k]=(v[k]+sv/c)/2}else{u2[k]=su/c;v2[k]=sv/c;k2[k]=1}
+    }
+    u=u2;v=v2;ok=k2;
+  }
+  return{u,v,gx,gy};
+}
+function warp(m,f){
+  const{u,v,gx,gy}=f,o=new Float32Array(W*H);
+  for(let y=0;y<H;y++){
+    const fy=Math.min(gy-1,Math.max(0,y/(S*BS)-.5)),y0=fy|0,y1=Math.min(gy-1,y0+1),ty=fy-y0;
+    for(let x=0;x<W;x++){
+      const fx=Math.min(gx-1,Math.max(0,x/(S*BS)-.5)),x0=fx|0,x1=Math.min(gx-1,x0+1),tx=fx-x0;
+      const a=y0*gx+x0,b=y0*gx+x1,c=y1*gx+x0,d=y1*gx+x1;
+      const w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
+      const sx=x+S*(u[a]*w0+u[b]*w1+u[c]*w2+u[d]*w3),sy=y+S*(v[a]*w0+v[b]*w1+v[c]*w2+v[d]*w3);
+      if(sx<0||sy<0||sx>=W-1||sy>=H-1)continue;
+      const ix=sx|0,iy=sy|0,fx2=sx-ix,fy2=sy-iy,k=iy*W+ix;
+      const val=m[k]*(1-fx2)*(1-fy2)+m[k+1]*fx2*(1-fy2)+m[k+W]*(1-fx2)*fy2+m[k+W+1]*fx2*fy2;
+      o[y*W+x]=Math.min(1,Math.max(0,(val-.5)*1.3+.5));
+    }
+  }
+  return o;
+}
+const seekTo=t=>new Promise(r=>{vid.addEventListener('seeked',r,{once:true});vid.currentTime=t});
+
+async function trackGif(){
+  if(!hasMask||!vid.paused||tracking)return;
+  const fps=Math.min(30,Math.max(4,+$('#gfps').value||15)),gw=Math.min(W,Math.max(120,+$('#gw').value||480)),gh=Math.round(H*gw/W);
+  const m0=mctx.getImageData(0,0,W,H).data;let mask=new Float32Array(W*H);
+  for(let i=0;i<mask.length;i++)mask[i]=m0[i*4+3]/255;
+  mask=blur(mask);
+  const start=vid.currentTime;
+  tracking=true;cancelled=false;hasMask=false;undoSnap=null;updateBtns();$('#track').textContent='Cancel';
+  const enc=new GifEnc(gw,gh,Math.max(2,Math.round(100/fps)));
+  const sm=document.createElement('canvas');sm.width=gw;sm.height=gh;const sctx=sm.getContext('2d',{willReadFrequently:true});
+  const out=new ImageData(W,H);
+  const emit=()=>{
+    let mass=0;const d=out.data,b=base.data;
+    for(let i=0;i<mask.length;i++){const q=b[i*4]*mask[i];d[i*4]=d[i*4+1]=d[i*4+2]=q;d[i*4+3]=255;mass+=q}
+    ctx.putImageData(out,0,0);sctx.drawImage(cv,0,0,gw,gh);
+    const px=sctx.getImageData(0,0,gw,gh).data,idx=new Uint8Array(gw*gh);
+    for(let i=0;i<idx.length;i++)idx[i]=px[i*4];
+    enc.add(idx);return mass/255;
+  };
+  try{
+    let A=ds(base.data,4);const mass0=emit();let n=1,t=start,why='reached the end of the video';
+    if(mass0<5){toast('No smoke inside that selection.');throw 0}
+    while(!cancelled&&n<600){
+      t+=1/fps;if(t>vid.duration-0.02)break;
+      await seekTo(t);render(true);
+      const B=ds(base.data,4);
+      mask=warp(mask,flow(A,B,ds(mask,1)));A=B;
+      const mass=emit();n++;
+      $('#prog').style.width=(t/vid.duration*100)+'%';
+      $('#hint').textContent=`Tracking… frame ${n}`;
+      if(n>4&&mass<mass0*.03){why='left the frame';break}
+      await new Promise(r=>setTimeout(r));
+    }
+    if(cancelled){toast('Tracking cancelled.')}
+    else{download(enc.finish(),`${fileName}_smoke_track.gif`);toast(`Saved GIF (${n} frames, ${why})`)}
+  }catch(e){if(e!==0){console.error(e);toast('Tracking failed: '+(e.message||e))}}
+  tracking=false;$('#track').textContent='Track & save GIF';$('#prog').style.width='0';
+  setTool(tool);vid.currentTime=start;updateBtns();
+}
+
+/* ---------- library (IndexedDB) ---------- */
+let curBlob=null,vkey=null,lib=[],view='letter';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ft=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('smokelib',1);r.onupgradeneeded=()=>{const d=r.result;['letters','vmeta','videos'].forEach(n=>d.createObjectStore(n,{keyPath:n==='letters'?'id':'key'}))};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=async(s,m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+async function buildTint(l){
+  const bm=await createImageBitmap(l.mask),c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data;let sx=0,sy=0,n=0;
+  for(let y=0;y<H;y+=4)for(let xx=0;xx<W;xx+=4)if(d[(y*W+xx)*4+3]>128){sx+=xx;sy+=y;n++}
+  l.cx=n?sx/n:W/2;l.cy=n?sy/n:H/2;
+  l.col=`hsl(${185+(((l.letter.charCodeAt(0)-65)*13)%95+95)%95},75%,78%)`;
+  x.globalCompositeOperation='source-in';x.fillStyle=l.col;x.fillRect(0,0,W,H);l.tint=c;
+}
+function drawTints(){
+  if(!$('#tintOn').checked||!lib.length)return;
+  const t=vid.currentTime;
+  ctx.textAlign='center';ctx.font=`italic 500 ${Math.round(H/16)}px "Cormorant Garamond",serif`;
+  for(const l of lib){
+    if(!l.tint||t<l.time-.02)continue;
+    const age=t-l.time,a=age<4?1-.65*age/4:.35;
+    ctx.globalAlpha=Math.min(1,age/.25+.2)*a*.45;ctx.drawImage(l.tint,0,0);
+    ctx.globalAlpha=Math.min(1,a+.2);ctx.fillStyle=l.col;ctx.shadowColor=l.col;ctx.shadowBlur=14;ctx.fillText(l.letter,l.cx,l.cy);ctx.shadowBlur=0;
+  }
+  ctx.globalAlpha=1;
+}
+async function refreshLib(){
+  try{
+    const all=await tx('letters','readonly',s=>s.getAll()),vm=await tx('vmeta','readonly',s=>s.getAll());
+    lib=all.filter(l=>l.vkey===vkey).sort((a,b)=>a.time-b.time);
+    $('#saved').innerHTML='<option value="">Open a saved video…</option>'+vm.map(v=>`<option value="${esc(v.key)}"${v.key===vkey?' selected':''}>${esc(v.name)}</option>`).join('');
+    for(const l of lib)if(!l.tint)await buildTint(l);
+    $('#libnote').textContent='';
+  }catch(e){console.error(e);$('#libnote').textContent='Saving isn’t available in this browser (private mode?).'}
+  renderLib();if(base)paint();
+}
+const item=l=>`<div class="it" data-t="${l.time}"><button class="x" data-del="${l.id}" aria-label="Delete ${esc(l.letter)}">×</button><img alt="" src="${l.thumb}"><b>${esc(l.letter)}</b><small>${ft(l.time)}</small></div>`;
+function renderLib(){
+  $('#vLetter').classList.toggle('on',view==='letter');$('#vTime').classList.toggle('on',view==='time');
+  const dur=vid.duration||1;
+  $('#tl').innerHTML=lib.map(l=>`<button data-t="${l.time}" style="left:${Math.min(98,Math.max(2,l.time/dur*100))}%" title="${ft(l.time)}">${esc(l.letter)}</button>`).join('');
+  if(!lib.length){$('#lib').innerHTML='<p class="note">No letters saved for this video yet.</p>';return}
+  if(view==='time'){$('#lib').innerHTML='<div class="grid">'+lib.map(item).join('')+'</div>';return}
+  const g={};lib.forEach(l=>(g[l.letter]=g[l.letter]||[]).push(l));
+  $('#lib').innerHTML=Object.keys(g).sort().map(k=>`<div class="gh">${esc(k)}<small>${g[k].length} saved</small></div><div class="grid">${g[k].map(item).join('')}</div>`).join('');
+}
+$('#vLetter').onclick=()=>{view='letter';renderLib()};
+$('#vTime').onclick=()=>{view='time';renderLib()};
+function seekLib(t){if(!W||exporting||tracking)return;vid.pause();vid.currentTime=+t}
+$('#lib').onclick=async e=>{
+  const x=e.target.closest('[data-del]');
+  if(x){try{await tx('letters','readwrite',s=>s.delete(x.dataset.del));refreshLib()}catch(_){toast('Couldn’t delete that.')}return}
+  const it=e.target.closest('[data-t]');if(it)seekLib(it.dataset.t);
+};
+$('#tl').onclick=e=>{const b=e.target.closest('[data-t]');if(b)seekLib(b.dataset.t)};
+$('#tintOn').onchange=()=>{if(base)paint()};
+$('#playTint').onclick=async()=>{if(!W||exporting||tracking)return;$('#tintOn').checked=true;vid.pause();await seekTo(0);render();vid.play()};
+$('#saved').onchange=async e=>{
+  const k=e.target.value;if(!k||exporting||tracking)return;
+  try{
+    const v=await tx('videos','readonly',s=>s.get(k)),m=await tx('vmeta','readonly',s=>s.get(k));
+    if(!v)return;vid.pause();curBlob=v.blob;vkey=k;fileName=m.name.replace(/\.[^.]+$/,'');vid.src=URL.createObjectURL(v.blob);bg=null;
+  }catch(_){toast('Couldn’t open that video.')}
+};
+$('#letter').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#saveL').disabled)$('#saveL').click()});
+$('#saveL').onclick=async()=>{
+  const L=($('#letter').value.trim()[0]||'').toUpperCase();
+  if(!L){toast('Type the letter first.');$('#letter').focus();return}
+  if(!hasMask||!vid.paused||!base||!vkey)return;
+  try{
+    const m=mctx.getImageData(0,0,W,H).data,t=document.createElement('canvas');t.width=W;t.height=H;
+    const tc=t.getContext('2d'),o=tc.createImageData(W,H);let x0=W,y0=H,x1=0,y1=0;
+    for(let i=0;i<W*H;i++){
+      o.data[i*4+3]=255;
+      if(m[i*4+3]>0){const x=i%W,y=(i/W)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);o.data[i*4]=o.data[i*4+1]=o.data[i*4+2]=base.data[i*4]}
+    }
+    tc.putImageData(o,0,0);
+    const bw=x1-x0+1,bh=y1-y0+1,sc=Math.min(1,200/Math.max(bw,bh)),th=document.createElement('canvas');
+    th.width=Math.max(1,Math.round(bw*sc));th.height=Math.max(1,Math.round(bh*sc));
+    th.getContext('2d').drawImage(t,x0,y0,bw,bh,0,0,th.width,th.height);
+    const mask=await new Promise(r=>mk.toBlob(r));
+    if(!await tx('vmeta','readonly',s=>s.get(vkey))){
+      await tx('videos','readwrite',s=>s.put({key:vkey,blob:curBlob}));
+      await tx('vmeta','readwrite',s=>s.put({key:vkey,name:fileName}));
+    }
+    const time=vid.currentTime;
+    await tx('letters','readwrite',s=>s.put({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),vkey,letter:L,time,mask,thumb:th.toDataURL('image/jpeg',.85)}));
+    clearMask();$('#letter').value='';await refreshLib();toast(`Saved “${L}” at ${ft(time)}`);
+  }catch(e){console.error(e);toast('Couldn’t save to the library: '+(e.message||e))}
+};
+
+$('#track').onclick=()=>tracking?(cancelled=true):trackGif();
+</script>
+</body>
+</html>
