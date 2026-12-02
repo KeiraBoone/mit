@@ -115,6 +115,14 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
       <label class="s" style="margin:0;flex:1;min-width:150px"><span><em>Brush size <small>(selection width)</small></em><b id="sv">12</b></span><input type="range" id="brush" min="2" max="40" step="1" value="12"></label>
       <div class="row"><button id="undo" disabled>Undo</button><button id="clear" disabled>Clear</button></div>
     </div>
+    <div class="tools top">
+      <label class="s" style="margin:0;width:72px"><span>Letter</span><input type="text" id="letter" maxlength="1" autocomplete="off" placeholder="A"></label>
+      <button id="saveL" class="primary" disabled style="align-self:flex-end">Save to library</button>
+      <details><summary>GIF settings</summary>
+        <div class="row" style="margin-top:8px"><label class="s" style="margin:0;width:90px"><span>fps</span><input type="number" id="gfps" value="12" min="4" max="30"></label>
+        <label class="s" style="margin:0;width:90px"><span>width</span><input type="number" id="gw" value="400" min="120" max="1280"></label></div></details>
+      <p class="note" style="flex-basis:100%;margin:0">Brush the smoke, pause, type its letter, then save. The still and a tracked GIF are saved together (the GIF takes a few seconds). Delete anything later with ×.</p>
+    </div>
     <div class="stage-wrap">
       <div class="stage" id="stage">
         <div class="drop">
@@ -135,14 +143,6 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
       </div>
       <div class="tl" id="tl"></div>
       <div class="hint" id="hint">Open a video to begin.</div>
-    </div>
-    <div class="tools under">
-      <label class="s" style="margin:0;width:72px"><span>Letter</span><input type="text" id="letter" maxlength="1" autocomplete="off" placeholder="A"></label>
-      <button id="saveL" class="primary" disabled style="align-self:flex-end">Save to library</button>
-      <details><summary>GIF settings</summary>
-        <div class="row" style="margin-top:8px"><label class="s" style="margin:0;width:90px"><span>fps</span><input type="number" id="gfps" value="12" min="4" max="30"></label>
-        <label class="s" style="margin:0;width:90px"><span>width</span><input type="number" id="gw" value="400" min="120" max="1280"></label></div></details>
-      <p class="note" style="flex-basis:100%;margin:0">Brush the smoke, pause, type its letter, then save. The still and a tracked GIF are saved together (the GIF takes a few seconds). Delete anything later with ×.</p>
     </div>
     <div class="libw"><h2>Type with your alphabet</h2>
       <textarea id="typed" rows="2" spellcheck="false" placeholder="Type here…">smoke</textarea>
