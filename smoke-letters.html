@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Smoke Letters</title>
+<title>Wisp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
 </head>
 <body>
 <header>
-  <h1>Smoke Letters</h1>
+  <h1>Wisp</h1>
   <p>4.053 Final Project: Lift smoke off a colored backdrop and keep soft edges.</p>
 </header>
 <main>
@@ -521,13 +521,13 @@ const vis=()=>who==='__all'?items:items.filter(l=>au(l)===who);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ft=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 const safe=c=>/\w/.test(c)?c:'U'+c.charCodeAt(0).toString(16);
-const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('smokelib',3);r.onupgradeneeded=()=>{const d=r.result;[['letters','id'],['vmeta','key'],['videos','key']].forEach(([n,k])=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('wisplib',3);r.onupgradeneeded=()=>{const d=r.result;[['letters','id'],['vmeta','key'],['videos','key']].forEach(([n,k])=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const tx=async(s,m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
-const tomb=()=>{try{return JSON.parse(localStorage.getItem('smoke-removed')||'[]')}catch(_){return[]}};
-const untomb=ids=>{try{const x=new Set(ids);localStorage.setItem('smoke-removed',JSON.stringify(tomb().filter(i=>!x.has(i))))}catch(_){}};
-const addTomb=id=>{try{localStorage.setItem('smoke-removed',JSON.stringify([...new Set([...tomb(),id])]))}catch(_){}};
-try{$('#me').value=localStorage.getItem('smoke-me')||''}catch(_){}
-$('#me').oninput=e=>{try{localStorage.setItem('smoke-me',e.target.value.trim())}catch(_){}};
+const tomb=()=>{try{return JSON.parse(localStorage.getItem('wisp-removed')||'[]')}catch(_){return[]}};
+const untomb=ids=>{try{const x=new Set(ids);localStorage.setItem('wisp-removed',JSON.stringify(tomb().filter(i=>!x.has(i))))}catch(_){}};
+const addTomb=id=>{try{localStorage.setItem('wisp-removed',JSON.stringify([...new Set([...tomb(),id])]))}catch(_){}};
+try{$('#me').value=localStorage.getItem('wisp-me')||''}catch(_){}
+$('#me').oninput=e=>{try{localStorage.setItem('wisp-me',e.target.value.trim())}catch(_){}};
 
 async function buildTint(l){
   const bm=await createImageBitmap(l.mask),c=document.createElement('canvas');c.width=W;c.height=H;
@@ -605,7 +605,7 @@ $('#lib').onclick=async e=>{
   if(x){if(!confirm('Delete this letter and its GIF?'))return;
     try{await tx('letters','readwrite',s=>s.delete(x.dataset.del));addTomb(x.dataset.del);refreshLib()}catch(_){toast('Couldn’t delete that.')}return}
   const l=it&&items.find(i=>i.id===it.dataset.id);if(!l)return;
-  if(d){const g=mode==='gif'&&l.gif;download(g?l.gif:l.still,`smoke_${safe(l.letter)}_${Math.round(l.time*10)}.${g?'gif':'png'}`);return}
+  if(d){const g=mode==='gif'&&l.gif;download(g?l.gif:l.still,`wisp_${safe(l.letter)}_${Math.round(l.time*10)}.${g?'gif':'png'}`);return}
   if(l.vkey===vkey)seekLib(l.time);else toast('Open the footage this came from to jump to that moment.');
 };
 $('#tl').onclick=e=>{const b=e.target.closest('[data-t]');if(b)seekLib(b.dataset.t)};
@@ -699,7 +699,7 @@ async function zipItems(kind){
     const k=safe(l.letter);cnt[k]=(cnt[k]||0)+1;
     files.push({name:`${k}_${String(cnt[k]).padStart(2,'0')}.${kind==='gif'?'gif':'png'}`,data:new Uint8Array(await (kind==='gif'?l.gif:l.still).arrayBuffer())});
   }
-  download(zip(files),`smoke_${kind==='gif'?'gifs':'letters'}.zip`);toast(`Zipped ${files.length} files`);
+  download(zip(files),`wisp_${kind==='gif'?'gifs':'letters'}.zip`);toast(`Zipped ${files.length} files`);
 }
 $('#zipStill').onclick=()=>zipItems('still');
 $('#zipGif').onclick=()=>zipItems('gif');
@@ -754,8 +754,8 @@ $('#fontBtn').onclick=async()=>{
       if(/[A-Z]/.test(k))gl.push(new opentype.Glyph({name:'u'+(code+32).toString(16),unicode:code+32,advanceWidth:adv,path:mkp()}));
     }
     if(gl.length<3){toast('Nothing could be traced. Try a lower threshold.');return}
-    const f=new opentype.Font({familyName:'Smoke Letters',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gl});
-    download(new Blob([f.toArrayBuffer()],{type:'font/otf'}),'SmokeLetters.otf');
+    const f=new opentype.Font({familyName:'Wisp',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gl});
+    download(new Blob([f.toArrayBuffer()],{type:'font/otf'}),'Wisp.otf');
     toast(`Font built with ${keys.length} letters`);
   }catch(e){console.error(e);toast('Font export failed: '+(e.message||e))}
 };
@@ -765,10 +765,10 @@ const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f
 const d2b=async u=>(await fetch(u)).blob();
 async function makeBundle(){
   const L=(await tx('letters','readonly',s=>s.getAll())).filter(l=>l.still),me=$('#me').value.trim();
-  return{app:'smoke-letters',version:3,removed:tomb(),letters:await Promise.all(L.map(async l=>({id:l.id,vkey:l.vkey,letter:l.letter,time:l.time,created:l.created,author:l.author||me,mask:await b2d(l.mask),still:await b2d(l.still),gif:l.gif?await b2d(l.gif):null})))};
+  return{app:'wisp',version:3,removed:tomb(),letters:await Promise.all(L.map(async l=>({id:l.id,vkey:l.vkey,letter:l.letter,time:l.time,created:l.created,author:l.author||me,mask:await b2d(l.mask),still:await b2d(l.still),gif:l.gif?await b2d(l.gif):null})))};
 }
 async function mergeBundle(j,restore,fb){
-  if(!j||j.app!=='smoke-letters')throw new Error('Not a Smoke Letters bundle');
+  if(!j||!j.app==='wisp')throw new Error('Not a Wisp library file');
   const rm=restore?[]:(j.removed||[]);rm.forEach(addTomb);if(restore)untomb((j.letters||[]).map(l=>l.id));
   for(const id of rm)await tx('letters','readwrite',s=>s.delete(id));
   const gone=new Set(tomb()),have=new Set(await tx('letters','readonly',s=>s.getAllKeys()));let n=0;
@@ -783,7 +783,7 @@ async function mergeBundle(j,restore,fb){
 $('#exportLib').onclick=async()=>{
   try{const b=await makeBundle();if(!b.letters.length){toast('Nothing to export yet.');return}
     const me=$('#me').value.trim().replace(/[^\w-]+/g,'_');
-    download(new Blob([JSON.stringify(b)],{type:'application/json'}),(me||'library')+'.json');toast(`Exported ${b.letters.length} letters`)}
+    download(new Blob([JSON.stringify(b)],{type:'application/json'}),(me||'wisp')+'.json');toast(`Exported ${b.letters.length} letters`)}
   catch(e){toast('Export failed: '+(e.message||e))}
 };
 async function importFiles(fs,restore){
