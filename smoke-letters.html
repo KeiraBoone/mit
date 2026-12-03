@@ -105,7 +105,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
 <body>
 <header>
   <h1>wisp</h1>
-  <p>4.053 Final Project: Lift smoke off a colored backdrop and keep soft edges.</p>
+  <p>4.053 Final Project: Lift smoke off a colored backdrop and keep soft edges and wisps to create your own alphabet and font, as well as explore what others have created!</p>
 </header>
 <main>
   <section>
@@ -113,10 +113,10 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
       <div class="row seg"><button id="toolPick" class="on" disabled>Pick background</button><button id="toolBrush" disabled>Brush</button></div>
       <div class="sw" style="margin:0"><i id="swatch"></i><span id="bgtxt">Background color not set</span></div>
       <label class="s" style="margin:0;flex:1;min-width:150px"><span><em>Brush size <small>(selection width)</small></em><b id="sv">12</b></span><input type="range" id="brush" min="2" max="40" step="1" value="12"></label>
-      <div class="row"><button id="undo" disabled>Undo</button><button id="clear" disabled>Clear</button></div>
+      <div class="row"><button id="undo" title="Ctrl+Z (⌘Z on Mac)" disabled>Undo</button><button id="clear" disabled>Clear</button></div>
     </div>
     <div class="tools top">
-      <label class="s" style="margin:0;width:72px"><span>Letter</span><input type="text" id="letter" maxlength="1" autocomplete="off" placeholder="A"></label>
+      <label class="s" style="margin:0;width:72px"><span>Letter</span><input type="text" id="letter" maxlength="1" autocomplete="off" autocapitalize="off" placeholder="A or a"></label>
       <button id="saveL" class="primary" disabled style="align-self:flex-end">Save to library</button>
       <details><summary>GIF settings</summary>
         <div class="row" style="margin-top:8px"><label class="s" style="margin:0;width:90px"><span>fps</span><input type="number" id="gfps" value="12" min="4" max="30"></label>
@@ -128,7 +128,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
         <div class="drop">
           <strong>Drop footage here</strong>
           MP4, MOV or WebM
-          <br><br><label class="btn primary" style="display:inline-block"><input id="file" type="file" accept="video/*" hidden>Choose a video</label>
+          <br><br><label class="btn primary" style="display:inline-block"><input id="file" type="file" accept="video/*" multiple hidden>Choose videos</label>
           <small>Nothing is uploaded. Your library is kept in this browser.</small>
           <div id="shared" style="margin-top:20px"></div>
           <small><a href="https://drive.google.com/drive/folders/1jCNOYbAWz3HQnwTlhFWpGq6qVl01ThUF?usp=sharing" target="_blank" rel="noopener">More footage and libraries on the shared Drive</a></small>
@@ -146,7 +146,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
       <div class="hint" id="hint">Open a video to begin.</div>
     </div>
     <div class="libw"><h2>Type with your alphabet</h2>
-      <textarea id="typed" rows="2" spellcheck="false" placeholder="Type here…">smoke</textarea>
+      <textarea id="typed" rows="2" spellcheck="false" autocapitalize="off" placeholder="Type here…">SMOKE</textarea>
       <div class="row" style="align-items:center;margin-top:10px">
         <div class="row seg" style="max-width:200px;flex:none"><button id="tStill" class="on">Stills</button><button id="tGif">GIFs</button></div>
         <select id="who" aria-label="Whose letters to use" style="margin:0;max-width:260px"></select>
@@ -162,7 +162,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
       <div class="row" style="margin-top:8px"><button id="zipStill">Download all stills (.zip)</button><button id="zipGif">Download all GIFs (.zip)</button></div>
       <div class="row" style="margin-top:8px;align-items:flex-end"><button id="fontBtn">Download font (.otf)</button>
         <label class="s" style="margin:0"><span><em>Trace threshold <small>(% of peak)</small></em><b id="fv">35</b></span><input type="range" id="fthr" min="10" max="80" step="1" value="35"></label></div>
-      <p class="note"><b>Font:</b> each letter’s first saved still (in the collection chosen above) is traced into a solid outline and built into an installable .otf in your browser. <b>Result:</b> hard-edged silhouettes, so the soft feathering and grey tones are lost. A higher threshold drops more faint wisps, a lower one keeps them. Every letter is scaled to the same height, lowercase reuses the capital shapes, GIFs are ignored, and letters you haven’t saved are blank. Stick to letters and digits. Needs an internet connection to load the font library.</p>
+      <p class="note"><b>Font:</b> each letter’s first saved still (in the collection chosen above) is traced into a solid outline and built into an installable .otf in your browser. <b>Result:</b> hard-edged silhouettes, so the soft feathering and grey tones are lost. A higher threshold drops more faint wisps, a lower one keeps them. Capitals and lowercase are separate letters; capitals and digits share one height, and lowercase is sized by letter shape (with descenders for g, j, p, q, y). GIFs are ignored, and letters you haven’t saved are blank. Stick to letters and digits. Needs an internet connection to load the font library.</p>
       <p class="note" id="libnote"></p><div id="lib"></div></div>
     <video id="vid" muted playsinline></video>
   </section>
@@ -178,6 +178,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
     <div class="card">
       <h2>Footage</h2>
       <select id="saved" aria-label="Footage" style="margin-top:0"></select>
+      <div class="row" style="margin-top:8px"><label class="btn" for="file" style="text-align:center">Upload videos</label></div>
       <label class="chk"><input type="checkbox" id="tintOn" checked> Tint saved letters</label>
       <div class="row" style="margin-top:12px"><button id="playTint">Play with letter tints</button></div>
     </div>
@@ -206,24 +207,43 @@ const vid=$('#vid'),cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true}
 const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
 const mk=document.createElement('canvas'),mctx=mk.getContext('2d',{willReadFrequently:true});
 const P={gamma:.65,noise:5,bright:1,brush:12};
-let bg=null,tool='pick',base=null,undoSnap=null,painting=false,hasMask=false,saveCount=1,rec=null,chunks=[],exporting=false,last=null,fileName='smoke';
+let bg=null,tool='pick',base=null,undos=[],painting=false,hasMask=false,saveCount=1,rec=null,chunks=[],exporting=false,last=null,fileName='smoke';
 let W=0,H=0,tracking=false,cancelled=false;
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
 const fmt=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 
 /* ---------- loading ---------- */
-function load(f){
-  if(!f||!f.type.startsWith('video/')){toast('Choose a video file (MP4, MOV or WebM).');return}
-  fileName=f.name.replace(/\.[^.]+$/,'');
-  vid.src=URL.createObjectURL(f);
-  bg=null;curBlob=f;curShared=false;vkey=f.name+'_'+f.size;
+const mine=new Map();let storedVids=[],srcURL=null;
+const baseName=n=>n.replace(/\.[^.]+$/,'');
+function openVideo(key,name,blob){
+  vid.pause();if(srcURL)URL.revokeObjectURL(srcURL);
+  vid.src=srcURL=URL.createObjectURL(blob);
+  fileName=baseName(name);bg=null;curBlob=blob;curShared=false;vkey=key;
+  renderFootage();
 }
-$('#file').onchange=e=>load(e.target.files[0]);
+/* add files to this session's list and open the first of them */
+function load(files){
+  const all=[...files],ok=all.filter(f=>f.type.startsWith('video/'));
+  if(!ok.length){if(all.length)toast('Choose a video file (MP4, MOV or WebM).');return}
+  const keys=ok.map(f=>{const k=f.name+'_'+f.size;mine.set(k,{name:f.name,blob:f});return k});
+  if(exporting||tracking){renderFootage();toast('Added to My videos. Switch once the current job finishes.');return}
+  openVideo(keys[0],ok[0].name,ok[0]);
+  if(ok.length>1)toast(`Added ${ok.length} videos. Switch between them under Footage.`);
+}
+function renderFootage(){
+  const opt=(k,n)=>`<option value="${esc(k)}"${k===vkey?' selected':''}>${esc(n)}</option>`;
+  const my=new Map(storedVids.map(v=>[v.key,v.name]));
+  mine.forEach((v,k)=>my.set(k,baseName(v.name)));
+  $('#saved').innerHTML='<option value="">Open footage…</option>'
+    +(sharedVids.length?'<optgroup label="Shared footage">'+sharedVids.map(v=>opt('shared:'+v.file,v.name||v.file)).join('')+'</optgroup>':'')
+    +'<optgroup label="My videos">'+[...my].map(([k,n])=>opt(k,n)).join('')+'<option value="__upload">+ Upload videos…</option></optgroup>';
+}
+$('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';load(f)};
 const stage=$('#stage');
 ['dragover','dragenter'].forEach(n=>stage.addEventListener(n,e=>{e.preventDefault();stage.classList.add('over')}));
 ['dragleave','drop'].forEach(n=>stage.addEventListener(n,e=>{e.preventDefault();stage.classList.remove('over')}));
-stage.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+stage.addEventListener('drop',e=>load(e.dataTransfer.files));
 
 vid.addEventListener('loadedmetadata',()=>{
   const s=Math.min(1,1280/vid.videoWidth);
@@ -329,16 +349,18 @@ $('#toolPick').onclick=()=>setTool('pick');
 $('#toolBrush').onclick=()=>{setTool('brush');if(!vid.paused)vid.pause()};
 function updateBtns(){
   const m=hasMask&&vid.paused;
-  $('#undo').disabled=!undoSnap;$('#clear').disabled=!hasMask;$('#saveL').disabled=tracking?false:!m;
+  $('#undo').disabled=!undos.length;$('#clear').disabled=!hasMask;$('#saveL').disabled=tracking?false:!m;
 }
-function clearMask(){mctx.clearRect(0,0,W,H);hasMask=false;undoSnap=null;updateBtns()}
+function clearMask(){mctx.clearRect(0,0,W,H);hasMask=false;undos=[];updateBtns()}
+const snap=()=>({data:mctx.getImageData(0,0,W,H),has:hasMask});
+function pushUndo(s){undos.push(s);if(undos.length>30)undos.shift()}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
 cv.addEventListener('pointerdown',e=>{
   if(exporting||tracking)return;
   const[x,y]=pos(e);
   if(tool==='pick'){wctx.drawImage(vid,0,0,W,H);setBg(x,y);return}
   if(!vid.paused){toast('Pause the video to paint a selection.');return}
-  undoSnap=mctx.getImageData(0,0,W,H);painting=true;last=[x,y];cv.setPointerCapture(e.pointerId);
+  pushUndo(snap());painting=true;last=[x,y];cv.setPointerCapture(e.pointerId);
   dab(x,y,x,y);
 });
 cv.addEventListener('pointermove',e=>{if(!painting)return;const[x,y]=pos(e);dab(last[0],last[1],x,y);last=[x,y]});
@@ -348,8 +370,19 @@ function dab(x0,y0,x1,y1){
   mctx.beginPath();mctx.moveTo(x0,y0);mctx.lineTo(x1+.01,y1);mctx.stroke();
   hasMask=true;paint();updateBtns();
 }
-$('#undo').onclick=()=>{if(!undoSnap)return;mctx.putImageData(undoSnap,0,0);undoSnap=null;hasMask=mctx.getImageData(0,0,W,H).data.some((v,i)=>i%4===3&&v>0);paint();updateBtns()};
-$('#clear').onclick=()=>{const s=mctx.getImageData(0,0,W,H);clearMask();undoSnap=s;paint();updateBtns()};
+function undo(){
+  if(!undos.length||painting||exporting||tracking)return;
+  const s=undos.pop();mctx.putImageData(s.data,0,0);hasMask=s.has;paint();updateBtns();
+}
+$('#undo').onclick=undo;
+$('#clear').onclick=()=>{const s=snap(),keep=undos;clearMask();undos=keep;pushUndo(s);paint();updateBtns()};
+addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.key.toLowerCase()!=='z')return;
+  const t=e.target;
+  /* leave normal text undo alone while editing text */
+  if(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&['text','password','number'].includes(t.type)&&t.value))return;
+  e.preventDefault();undo();
+});
 
 /* ---------- sliders ---------- */
 [['gamma','gv',2],['noise','nv',0],['bright','bv',2],['brush','sv',0]].forEach(([id,out,dp])=>{
@@ -484,7 +517,7 @@ const seekTo=t=>new Promise(r=>{vid.addEventListener('seeked',r,{once:true});vid
 
 async function trackGif(mask,start){
   const fps=Math.min(30,Math.max(4,+$('#gfps').value||12)),gw=Math.min(W,Math.max(120,+$('#gw').value||400)),gh=Math.round(H*gw/W);
-  tracking=true;cancelled=false;hasMask=false;undoSnap=null;updateBtns();$('#saveL').textContent='Cancel tracking';
+  tracking=true;cancelled=false;hasMask=false;undos=[];updateBtns();$('#saveL').textContent='Cancel tracking';
   const enc=new GifEnc(gw,gh,Math.max(2,Math.round(100/fps)));
   const sm=document.createElement('canvas');sm.width=gw;sm.height=gh;const sctx=sm.getContext('2d',{willReadFrequently:true});
   const out=new ImageData(W,H);
@@ -524,7 +557,7 @@ const au=l=>l.author||'';
 const vis=()=>who==='__all'?items:items.filter(l=>au(l)===who);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ft=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-const safe=c=>/\w/.test(c)?c:'U'+c.charCodeAt(0).toString(16);
+const safe=c=>/[a-z]/.test(c)?c+'_lower':/\w/.test(c)?c:'U'+c.charCodeAt(0).toString(16);
 const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('wisplib',3);r.onupgradeneeded=()=>{const d=r.result;[['letters','id'],['vmeta','key'],['videos','key']].forEach(([n,k])=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const tx=async(s,m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 const tomb=()=>{try{return JSON.parse(localStorage.getItem('wisp-removed')||'[]')}catch(_){return[]}};
@@ -563,7 +596,7 @@ $('#shared').onclick=e=>{const b=e.target.closest('[data-f]');if(b)loadShared(sh
 function loadShared(v){
   if(!v||exporting||tracking)return;
   vid.pause();fileName=v.name||v.file.replace(/\.[^.]+$/,'');curBlob=null;curShared=true;vkey='shared:'+v.file;bg=null;
-  vid.src='videos/'+encodeURI(v.file);
+  vid.src='videos/'+encodeURI(v.file);renderFootage();
 }
 
 async function refreshLib(){
@@ -576,10 +609,7 @@ async function refreshLib(){
     const names=[...new Set(items.map(au))].sort();
     if(who!=='__all'&&!names.includes(who))who='__all';
     $('#who').innerHTML='<option value="__all">All libraries</option>'+names.map(n=>`<option value="${esc(n)}"${n===who?' selected':''}>${n?esc(n):'Unlabelled'}</option>`).join('');
-    const opt=(k,n)=>`<option value="${esc(k)}"${k===vkey?' selected':''}>${esc(n)}</option>`;
-    $('#saved').innerHTML='<option value="">Open footage…</option>'
-      +(sharedVids.length?'<optgroup label="Shared footage">'+sharedVids.map(v=>opt('shared:'+v.file,v.name||v.file)).join('')+'</optgroup>':'')
-      +(vm.length?'<optgroup label="My videos">'+vm.map(v=>opt(v.key,v.name)).join('')+'</optgroup>':'');
+    storedVids=vm;renderFootage();
     if(W)for(const l of lib)if(!l.tint)await buildTint(l);
   }catch(e){console.error(e);$('#libnote').textContent='Saving isn’t available in this browser (private mode?).'}
   renderLib();renderType();if(base)paint();
@@ -597,7 +627,7 @@ function renderLib(){
   const grid=a=>'<div class="grid">'+a.map(item).join('')+'</div>';
   if(view==='time'){$('#lib').innerHTML=lf.length?grid(lf):'<p class="note">Nothing saved for this footage yet.</p>';return}
   const g={};vs.forEach(l=>(g[l.letter]=g[l.letter]||[]).push(l));
-  $('#lib').innerHTML=Object.keys(g).sort().map(k=>`<div class="gh">${esc(k)}<small>${g[k].length} saved</small></div>${grid(g[k])}`).join('');
+  $('#lib').innerHTML=Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(k=>`<div class="gh">${esc(k)}<small>${g[k].length} saved</small></div>${grid(g[k])}`).join('');
 }
 $('#vLetter').onclick=()=>{view='letter';renderLib()};
 $('#vTime').onclick=()=>{view='time';renderLib()};
@@ -616,11 +646,16 @@ $('#tl').onclick=e=>{const b=e.target.closest('[data-t]');if(b)seekLib(b.dataset
 $('#tintOn').onchange=()=>{if(base)paint()};
 $('#playTint').onclick=async()=>{if(!W||exporting||tracking)return;$('#tintOn').checked=true;vid.pause();await seekTo(0);render();vid.play()};
 $('#saved').onchange=async e=>{
-  const k=e.target.value;if(!k||exporting||tracking)return;
+  const k=e.target.value;
+  if(k==='__upload'){renderFootage();$('#file').click();return}
+  if(!k)return;
+  if(exporting||tracking){renderFootage();toast('Wait for the current job to finish.');return}
   if(k.startsWith('shared:')){loadShared(sharedVids.find(v=>'shared:'+v.file===k));return}
+  const s=mine.get(k);
+  if(s){openVideo(k,s.name,s.blob);return}
   try{
     const v=await tx('videos','readonly',s=>s.get(k)),m=await tx('vmeta','readonly',s=>s.get(k));
-    if(!v)return;vid.pause();curBlob=v.blob;curShared=false;vkey=k;fileName=m.name.replace(/\.[^.]+$/,'');vid.src=URL.createObjectURL(v.blob);bg=null;
+    if(v)openVideo(k,m.name,v.blob);
   }catch(_){toast('Couldn’t open that video.')}
 };
 
@@ -628,7 +663,7 @@ $('#saved').onchange=async e=>{
 const tsrc=l=>tmode==='gif'&&l.gu?l.gu:l.su;
 function renderType(){
   $('#tStill').classList.toggle('on',tmode==='still');$('#tGif').classList.toggle('on',tmode==='gif');
-  const out=$('#typeout'),t=$('#typed').value.toUpperCase(),by={},n={},miss=new Set();
+  const out=$('#typeout'),t=$('#typed').value,by={},n={},miss=new Set();
   vis().forEach(l=>(by[l.letter]=by[l.letter]||[]).push(l));
   out.className='typeout '+tmode;
   out.innerHTML=t.split(/(\s+)/).map(tok=>{
@@ -636,7 +671,7 @@ function renderType(){
     return '<span class="w">'+[...tok].map(c=>{
       const v=by[c];
       if(v){const k=n[c]||0;n[c]=k+1;return `<img alt="${esc(c)}" src="${tsrc(v[k%v.length])}">`}
-      if(/[A-Z0-9]/.test(c))miss.add(c);
+      if(/[A-Za-z0-9]/.test(c))miss.add(c);
       return `<span class="miss">${esc(c)}</span>`;
     }).join('')+'</span>';
   }).join('');
@@ -650,7 +685,7 @@ $('#tGif').onclick=()=>{tmode='gif';renderType()};
 $('#letter').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#saveL').disabled)$('#saveL').click()});
 $('#saveL').onclick=()=>tracking?(cancelled=true):saveLetter();
 async function saveLetter(){
-  const L=($('#letter').value.trim()[0]||'').toUpperCase();
+  const L=$('#letter').value.trim()[0]||'';
   if(!L){toast('Type the letter first.');$('#letter').focus();return}
   if(!hasMask||!vid.paused||!base||!vkey||tracking)return;
   try{
@@ -750,12 +785,12 @@ $('#fontBtn').onclick=async()=>{
   try{
     for(const k of keys){
       const{loops,GW,GH}=await traceGlyph(first[k],pct);if(!loops.length)continue;
-      const sc=CAP/(GH-2),adv=Math.round((GW-2)*sc+80),code=k.charCodeAt(0);
+      const low=/[a-z]/.test(k),top=!low?CAP:/[bdfhklijt]/.test(k)?CAP:500,bot=low&&/[gjpqy]/.test(k)?-200:0;
+      const sc=(top-bot)/(GH-2),adv=Math.round((GW-2)*sc+80),code=k.charCodeAt(0);
       const mkp=()=>{const p=new opentype.Path();
-        for(const lp of loops){lp.forEach(([X,Y],i)=>{const fx=Math.round((X-1)*sc+40),fy=Math.round((GH-1-Y)*sc);i?p.lineTo(fx,fy):p.moveTo(fx,fy)});p.close()}
+        for(const lp of loops){lp.forEach(([X,Y],i)=>{const fx=Math.round((X-1)*sc+40),fy=Math.round((GH-1-Y)*sc+bot);i?p.lineTo(fx,fy):p.moveTo(fx,fy)});p.close()}
         return p};
       gl.push(new opentype.Glyph({name:'u'+code.toString(16),unicode:code,advanceWidth:adv,path:mkp()}));
-      if(/[A-Z]/.test(k))gl.push(new opentype.Glyph({name:'u'+(code+32).toString(16),unicode:code+32,advanceWidth:adv,path:mkp()}));
     }
     if(gl.length<3){toast('Nothing could be traced. Try a lower threshold.');return}
     const f=new opentype.Font({familyName:'wisp',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gl});
