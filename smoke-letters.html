@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wisp</title>
+<title>wisp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:14px
 </head>
 <body>
 <header>
-  <h1>Wisp</h1>
+  <h1>wisp</h1>
   <p>4.053 Final Project: Lift smoke off a colored backdrop and keep soft edges.</p>
 </header>
 <main>
@@ -758,8 +758,8 @@ $('#fontBtn').onclick=async()=>{
       if(/[A-Z]/.test(k))gl.push(new opentype.Glyph({name:'u'+(code+32).toString(16),unicode:code+32,advanceWidth:adv,path:mkp()}));
     }
     if(gl.length<3){toast('Nothing could be traced. Try a lower threshold.');return}
-    const f=new opentype.Font({familyName:'Wisp',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gl});
-    download(new Blob([f.toArrayBuffer()],{type:'font/otf'}),'Wisp.otf');
+    const f=new opentype.Font({familyName:'wisp',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:gl});
+    download(new Blob([f.toArrayBuffer()],{type:'font/otf'}),'wisp.otf');
     toast(`Font built with ${keys.length} letters`);
   }catch(e){console.error(e);toast('Font export failed: '+(e.message||e))}
 };
@@ -772,7 +772,7 @@ async function makeBundle(){
   return{app:'wisp',version:3,removed:tomb(),letters:await Promise.all(L.map(async l=>({id:l.id,vkey:l.vkey,letter:l.letter,time:l.time,created:l.created,author:l.author||me,mask:await b2d(l.mask),still:await b2d(l.still),gif:l.gif?await b2d(l.gif):null})))};
 }
 async function mergeBundle(j,restore,fb){
-  if(!j||!j.app==='wisp')throw new Error('Not a Wisp library file');
+  if(!j||!j.app==='wisp')throw new Error('Not a wisp library file');
   const rm=restore?[]:(j.removed||[]);rm.forEach(addTomb);if(restore)untomb((j.letters||[]).map(l=>l.id));
   for(const id of rm)await tx('letters','readwrite',s=>s.delete(id));
   const gone=new Set(tomb()),have=new Set(await tx('letters','readonly',s=>s.getAllKeys()));let n=0;
